@@ -19,7 +19,12 @@ import { createMarkdown, sanitize } from './markdown.js';
 const P = path.posix;
 export const APP_REPO = 'https://github.com/Stalagmight/Stalagmight';
 export const SOURCE_IN_REPO = 'docs/user-guide';
-const BLOB = `${APP_REPO}/blob/master/`;
+function guideBranch() {
+  if (process.env.DOCS_SOURCE || !fs.existsSync('.app/.git')) return 'master';
+  return execFileSync('git', ['-C', '.app', 'branch', '--show-current'], { encoding: 'utf8' }).trim() || 'master';
+}
+export const GUIDE_BRANCH = guideBranch();
+const BLOB = `${APP_REPO}/blob/${GUIDE_BRANCH}/`;
 
 const FM = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
 

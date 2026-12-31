@@ -7,7 +7,7 @@
 // product: git-ignored and wiped on every run.
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildModel, walk, APP_REPO, SOURCE_IN_REPO } from './model.js';
+import { buildModel, walk, APP_REPO, GUIDE_BRANCH, SOURCE_IN_REPO } from './model.js';
 import { prepareImages } from './images.js';
 import { renderPage, renderRedirect } from './templates.js';
 import { releaseData } from '../releases-data.js';
@@ -124,7 +124,7 @@ export default function docs({ site, enabled = true }) {
         if (res.href.startsWith('/') && !res.href.startsWith('//')) return `[${text}](${site}${res.href.slice(1)})`;
         if (res.external || /^[a-z][a-z0-9+.-]*:/i.test(res.href)) return `[${text}](${res.href})`;
         // A file next to the docs: its copy in the repository.
-        return `[${text}](${APP_REPO}/blob/master/${SOURCE_IN_REPO}/${path.posix.normalize(path.posix.join(path.posix.dirname(p.rel), href))})`;
+        return `[${text}](${APP_REPO}/blob/${GUIDE_BRANCH}/${SOURCE_IN_REPO}/${path.posix.normalize(path.posix.join(path.posix.dirname(p.rel), href))})`;
       });
       full.push(`---\n\n# ${p.title}\n\nURL: ${abs(p.route)}\n\n${body.trim()}\n`);
     }

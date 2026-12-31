@@ -3,7 +3,7 @@
 // assets work exactly as on the home page; `root` is the relative path from a
 // page's file back to src/.
 import { esc } from './markdown.js';
-import { relUrl, APP_REPO, SOURCE_IN_REPO } from './model.js';
+import { relUrl, APP_REPO, GUIDE_BRANCH, SOURCE_IN_REPO } from './model.js';
 
 const json = data => JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
 
@@ -84,7 +84,7 @@ export function renderPage(p, model, { site, currentVersion }) {
     meta.push(`<nav class="docs-pager" aria-label="Previous and next">${p.prev ? `<a class="docs-prev" href="${relUrl(p.route, p.prev.route)}"><span>Previous</span>${esc(p.prev.title)}</a>` : '<span></span>'}${p.next ? `<a class="docs-next" href="${relUrl(p.route, p.next.route)}"><span>Next</span>${esc(p.next.title)}</a>` : ''}</nav>`);
   }
   if (!p.auto) {
-    meta.push(`<p class="docs-edit">${p.updated ? `Last updated <time datetime="${esc(p.updated)}">${fmtDate(p.updated)}</time> · ` : ''}<a href="${APP_REPO}/edit/master/${SOURCE_IN_REPO}/${esc(p.rel)}" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a></p>`);
+    meta.push(`<p class="docs-edit">${p.updated ? `Last updated <time datetime="${esc(p.updated)}">${fmtDate(p.updated)}</time> · ` : ''}<a href="${APP_REPO}/edit/${GUIDE_BRANCH}/${SOURCE_IN_REPO}/${esc(p.rel)}" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a></p>`);
   }
 
   const ld = {
