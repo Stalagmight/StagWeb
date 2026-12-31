@@ -184,26 +184,25 @@ lean on the same sources.
 | **Cave survey software** | Long term | Held by Survex, CaveWhere, Therion, Walls, cSurvey and Reddit. Needs a body of content and links. |
 | **Cave diving** | No | Very competitive, informational, and almost none of that traffic wants software. |
 
-## Next: web documentation
+## Web documentation
 
 The pipeline is built ([user-guide-pipeline.md](user-guide-pipeline.md)): Markdown
 in the app repo's `docs/user-guide/` becomes `/docs/`, with search, sitemap
 entries, JSON-LD, `llms.txt` and `llms-full.txt`, and links from the nav, footer
-and home-page features. What is left is writing it. To make each page count:
+and home-page features. Pagefind indexes all ten guide pages.
 
 - **One topic per page**, with the phrase in the `<title>`, the `<h1>` and the
   first paragraph. Examples: importing mNemo DMP files, dive and gas planning,
   loop closure, Ariane / Compass import, SpeleoDB.
-- **Add each page to `rollupOptions.input`.** The sitemap follows automatically.
+- The guide plugin adds pages to `rollupOptions.input` automatically.
 - **Static HTML**, as the home page is. Most AI crawlers do not run JavaScript.
 - **Plain factual sentences** AI answers can quote: "Stalagmight imports mNemo
   `.dmp` files, versions 2 to 5."
 - **Per page:** a canonical, a description, Open Graph tags, and
   `TechArticle` + `BreadcrumbList` JSON-LD.
-- Link the pages from the home page and the footer (the Documentation link comes
-  back), and list them in `llms.txt`.
+- Use the `feature` field to link a page from a home-page feature.
 - A **comparison page** (Ariane, Compass, Walls, Survex, Therion, CaveWhere) and
-  an **FAQ** are the pages AI answers cite most. Worth adding once the docs exist.
+  an **FAQ** are the pages AI answers cite most. Worth considering for future additions.
 
 ## Seeing the previews
 

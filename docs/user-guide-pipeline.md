@@ -1,23 +1,9 @@
 # The user guide on the website
 
-> **Switched off on 9 Nov 2026** while the guide gets more work. With
-> `PUBLISH_USER_GUIDE = false` in `vite.config.js` the site builds as if there
-> were no guide: no `/docs/` pages, no Docs link in the nav or footer, no
-> home-page links, and nothing in the sitemap, `llms.txt` or search. Setting it
-> to `true` publishes the guide again on the next deploy, or within six hours
-> through the schedule.
->
-> Everything else stays in place so that is a one-line change: the CI checkout
-> of the guide, `.app/` for local builds, and the pipeline itself. Builds with
-> `DOCS_SOURCE` set still include the guide, so `npm run dev:fixtures` and a
-> preview against a local checkout of the app repository keep working. The
-> `/docs/` URLs that were live from 9 Nov now return 404, which tells search
-> engines to drop them.
-
-The user guide is written in the **app repository**, as Markdown in
-[`docs/user-guide/`](https://github.com/Stalagmight/Stalagmight/tree/master/docs/user-guide),
-and published here at **`/docs/`**. Authors never touch this repository: the
-authoring rules are in that folder's `README.md`.
+The website publishes the [user guide](https://stalagmight.com/docs/) from
+`docs/user-guide/` in the app repository. [PR #985](https://github.com/Stalagmight/Stalagmight/pull/985)
+provides the landing page, the Concepts index and eight articles. Authors
+edit the Markdown in the app repository and follow its guide README.
 
 ```
 Stalagmight/Stalagmight                      this repository
@@ -171,15 +157,17 @@ itself.
 
 - **Pages (CI):** the workflow checks out only `docs/user-guide/` of the app
   repository into `.app/`, with history but without old file contents, and
-  builds. The six-hourly schedule picks up doc changes, so an edit is live
-  within six hours. With no such folder upstream, the site builds without
-  docs.
+  runs the same branch selection as local builds. Scheduled builds run every
+  six hours. A checkout error fails CI so the previous site stays online.
 - **VPN copy (local `npm run build`):** npm's `prebuild` step runs
   `build/docs-pull.mjs`, which keeps `.app/` as a sparse, blob-less clone and
   pulls it. It is about 13 MB, git-ignored, and never fails the build: offline,
   it uses what is there.
-- **Docs follow `master`** of the app repository, not the latest release. Pages
-  about unreleased features use `since:`.
+- **Branch selection** in `build/docs-pull.mjs` follows `release/0.6.0` until
+  all five articles added by PR #985 exist on `origin/master`. This works
+  with squash merges too. GitHub links follow the checked-out branch.
+  Once merged, remove the temporary branch check before renaming any of
+  those files. Pages about unreleased features use `since:`.
 
 ## Working on the pipeline
 
@@ -216,18 +204,6 @@ warnings.
 `src/docs/` is a build product. The plugin wipes it on every run, and refuses
 to if it lacks the marker file the plugin writes, so a hand-made folder there
 is never deleted silently.
-
-## The guide as written (9 Nov 2026)
-
-The team's guide went live on 9 Nov 2026: 25 pages in `workflows/` (tasks),
-`screens/` (one page per screen) and `concepts/`. It has no broken links and no
-build warnings.
-
-Their `README.md` is the table of contents plus contributor rules, and is not
-published. No page has front matter yet, so until the team adds `order:`
-(following the README's lists) and section and landing `index.md` files, the
-sidebar is alphabetical and `/docs/` is the generated list. How to add them is
-in the README's "Publishing on the website" section (app repo PR #658).
 
 ## Verified (8 Nov 2026, with the sample guide)
 
