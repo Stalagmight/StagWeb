@@ -162,7 +162,7 @@ if (cfgEl && pre && stage && prose) {
       const frag = document.createDocumentFragment();
       const key = document.createElement('div');
       key.className = 'wt-edits-key';
-      key.innerHTML = '<span><i class="rm"></i>Removed</span><span><i class="ad"></i>Added</span>';
+      key.innerHTML = '<span><i class="wt-removed"></i>Removed</span><span><i class="wt-added"></i>Added</span>';
       frag.append(key);
 
       const ul = document.createElement('ul');
@@ -177,12 +177,12 @@ if (cfgEl && pre && stage && prose) {
         btn.innerHTML =
           `<span>${esc(e.label)}</span>` +
           `<span class="bars" aria-hidden="true">` +
-            `<span class="bar-track"><i class="bar-rm" style="width:${wRm}%"></i></span>` +
-            `<span class="bar-track"><i class="bar-ad" style="width:${wAd}%"></i></span>` +
+            `<span class="bar-track"><i class="wt-bar-removed" style="width:${wRm}%"></i></span>` +
+            `<span class="bar-track"><i class="wt-bar-added" style="width:${wAd}%"></i></span>` +
           `</span>` +
           `<span class="counts" aria-label="${e.removed} removed, ${e.added} added">` +
-            `<span class="${e.removed ? 'c-rm' : 'c-zero'}">${e.removed}</span>` +
-            `<span class="${e.added ? 'c-ad' : 'c-zero'}">${e.added}</span>` +
+            `<span class="${e.removed ? 'wt-count-removed' : 'wt-count-zero'}">${e.removed}</span>` +
+            `<span class="${e.added ? 'wt-count-added' : 'wt-count-zero'}">${e.added}</span>` +
           `</span>`;
         btn.addEventListener('click', () => {
           editIdx = editIdx === i ? null : i;
