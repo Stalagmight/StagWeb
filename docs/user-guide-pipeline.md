@@ -42,6 +42,8 @@ Front matter, all optional:
 | `feature` | Puts a link to this page under that home-page feature: `open-source`, `mnemo`, `editing`, `speleodb`, `planning`, `import-export` |
 | `since` | Version that introduces the feature. Newer than the current release → a "Coming in X" notice |
 | `aliases` | Old URLs (`/docs/…`) that should redirect here after a rename |
+| `layout` | Optional page layout. `file-walkthrough` enables the 3-column sticky JSON walkthrough pane (requires `walkthrough:`) |
+| `walkthrough` | Configuration for `layout: file-walkthrough`: `filename`, `exampleHeading`, `editsHeading`, `perfHeading`, `defaultNote`, `steps` (line ranges + notes per heading ID), and `edits` |
 | `draft` | `true` keeps the page off the site |
 
 Links are ordinary relative Markdown links, which also work when the files are
@@ -165,7 +167,10 @@ itself.
   it uses what is there.
 - **Branch selection** in `build/docs-pull.mjs` follows `release/0.6.0` until
   all five articles added by PR #985 exist on `origin/master`. This works
-  with squash merges too. GitHub links follow the checked-out branch.
+  with squash merges too. GitHub links follow the checked-out branch (or
+  `DOCS_BRANCH` when overriding locally), and when building from a `release/*`
+  branch ahead of the latest GitHub release, every `/docs/` page displays a
+  preview-version banner instead of repeating per-page "Coming in X" callouts.
   Once merged, remove the temporary branch check before renaming any of
   those files. Pages about unreleased features use `since:`.
 
@@ -197,8 +202,10 @@ warnings.
 | `build/docs/markdown.js` | markdown-it with GitHub anchors, alerts, the link and image hooks, and sanitising of raw HTML |
 | `build/docs/templates.js` | Page and redirect HTML |
 | `build/docs-pull.mjs` | Keeps `.app/` current for local builds |
-| `src/partials/style-docs.html` | Docs styles |
+| `src/partials/style-docs.html` | Docs styles (including the preview-version bar) |
+| `src/partials/style-docs-walkthrough.html` | Styles for `layout: file-walkthrough` pages |
 | `src/js/docs.js` | Mobile contents toggle and search |
+| `src/js/docs-walkthrough.js` | Interactive sticky JSON pane, auto-folding, edit-diff bars, and latency chart for `layout: file-walkthrough` pages |
 | `src/llms.txt` | The static part of `llms.txt`; the plugin appends the docs |
 
 `src/docs/` is a build product. The plugin wipes it on every run, and refuses

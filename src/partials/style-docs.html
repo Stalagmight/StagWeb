@@ -3,6 +3,33 @@
 <style>
 .docs-page { background: linear-gradient(180deg, var(--cave-ember-900) 0, var(--basalt-950) 28rem) no-repeat, var(--basalt-950); }
 
+.docs-version-bar {
+  margin-top: 75px;
+  border-bottom: 1px solid rgba(193,160,122,0.32);
+  background: linear-gradient(90deg, rgba(193,160,122,0.13), rgba(193,160,122,0.06));
+}
+.docs-version-bar-inner {
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: 0.62rem 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.9rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.docs-version-bar strong {
+  font-family: 'Rajdhani', 'Rajdhani Fallback', sans-serif;
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sandstone-200);
+}
+.has-version-bar .docs-shell { padding-top: 3rem; }
+
 .docs-shell {
   display: grid;
   grid-template-columns: 15.5rem minmax(0, 1fr) 13rem;
@@ -298,7 +325,9 @@
   .docs-toc { display: none; }
 }
 @media (max-width: 900px) {
+  .docs-version-bar-inner { padding: 0.58rem 1rem; font-size: 0.86rem; }
   .docs-shell { display: block; padding: 6.2rem 1rem 4rem; }
+  .has-version-bar .docs-shell { padding-top: 1.4rem; }
   .docs-side { position: static; max-height: none; overflow: visible; padding: 0; margin-bottom: 1.2rem; }
   .js .docs-side .docs-tree { display: none; }
   .js .docs-side.is-open .docs-tree { display: block; padding: 0.4rem 0 1rem; border-bottom: 1px solid var(--border); }

@@ -3,7 +3,7 @@
 // assets work exactly as on the home page; `root` is the relative path from a
 // page's file back to src/.
 import { esc } from './markdown.js';
-import { relUrl, APP_REPO, GUIDE_BRANCH, SOURCE_IN_REPO } from './model.js';
+import { relUrl, compareVersions, APP_REPO, GUIDE_BRANCH, SOURCE_IN_REPO } from './model.js';
 
 const json = data => JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
 
@@ -52,9 +52,17 @@ export function renderPage(p, model, { site, currentVersion }) {
     i === crumbs.length - 1 ? `<li aria-current="page">${esc(c.title)}</li>`
       : `<li><a href="${relUrl(p.route, c.route)}">${esc(i === 0 ? 'Docs' : c.title)}</a></li>`).join('')}</ol></nav>` : '';
 
-  const since = p.upcoming
+  const branchMatch = /^release\/(\d+\.\d+(?:\.\d+)?(?:-[A-Za-z0-9.]+)?)$/.exec(GUIDE_BRANCH);
+  const upcomingDocs = branchMatch && (!currentVersion || compareVersions(branchMatch[1], currentVersion) > 0)
+    ? branchMatch[1] : null;
+  const versionBar = upcomingDocs
+    ? `<div class="docs-version-bar" role="note" data-pagefind-ignore><div class="docs-version-bar-inner"><strong>Stalagmight ${esc(upcomingDocs)} preview documentation</strong><span>This describes a future version ahead of the current release${currentVersion ? ` (${esc(currentVersion)})` : ''}.</span></div></div>`
+    : '';
+
+  const showSince = p.upcoming && p.upcoming !== upcomingDocs;
+  const since = showSince
     ? `<div class="callout callout-important docs-since"><p class="callout-title">Coming in ${esc(p.upcoming)}</p><p>This describes a feature that is not in the current release${currentVersion ? ` (${esc(currentVersion)})` : ''} yet.</p></div>`
-    : p.requires ? `<div class="callout callout-note docs-since"><p class="callout-title">Requires ${esc(p.requires)}</p><p>Available from Stalagmight ${esc(p.requires)}.</p></div>` : '';
+    : (!upcomingDocs && p.requires) ? `<div class="callout callout-note docs-since"><p class="callout-title">Requires ${esc(p.requires)}</p><p>Available from Stalagmight ${esc(p.requires)}.</p></div>` : '';
 
   // Sections list what is in them, after their own text if they have any;
   // unless that text already links to every page directly below, in which
@@ -73,9 +81,12 @@ export function renderPage(p, model, { site, currentVersion }) {
     listing = `<div class="docs-listing"${p.auto ? '' : ' data-pagefind-ignore'}>${p.auto ? '' : '<h2 class="docs-listing-title">In this section</h2>'}${cards(kids, p, 'docs-cards')}</div>`;
   }
 
+  const wt = !p.auto && p.data.layout === 'file-walkthrough' && p.data.walkthrough ? p.data.walkthrough : null;
   const toc = p.headings.filter(h => h.level === 2 || h.level === 3);
-  const tocHtml = toc.length >= 2 ? `<nav class="docs-toc" aria-label="On this page"><p class="docs-toc-title">On this page</p><ul>${toc.map(h =>
-    `<li class="docs-toc-${h.level}"><a href="#${esc(h.id)}">${esc(h.text)}</a></li>`).join('')}</ul></nav>` : '<div class="docs-toc" aria-hidden="true"></div>';
+  const tocHtml = wt
+    ? `<aside class="wt-pane" aria-label="Complete example file" data-pagefind-ignore><div class="wt-pane-top"><b>${esc(wt.filename || 'example.stalx')}</b><button type="button" class="wt-copy" data-wt-copy>Copy file</button></div><div class="wt-stage" id="wt-stage"><pre id="wt-stalx"></pre></div><div class="wt-note" id="wt-note" aria-live="polite"></div></aside>`
+    : toc.length >= 2 ? `<nav class="docs-toc" aria-label="On this page"><p class="docs-toc-title">On this page</p><ul>${toc.map(h =>
+      `<li class="docs-toc-${h.level}"><a href="#${esc(h.id)}">${esc(h.text)}</a></li>`).join('')}</ul></nav>` : '<div class="docs-toc" aria-hidden="true"></div>';
 
   const meta = [];
   if (!p.auto && p.related.length) meta.push(`<section class="docs-related"><h2>Related topics</h2>${cards(p.related, p, 'docs-cards')}</section>`);
@@ -146,10 +157,12 @@ ${json(ld)}
 </script>
 <load src="partials/style-base.html" root="${root}" />
 <load src="partials/style-docs.html" />
+${wt ? '<load src="partials/style-docs-walkthrough.html" />' : ''}
 </head>
-<body class="docs-page">
+<body class="docs-page${wt ? ' docs-walkthrough' : ''}${upcomingDocs ? ' has-version-bar' : ''}">
 <!-- Generated from ${p.auto ? 'the folder structure' : `${SOURCE_IN_REPO}/${esc(p.rel)}`} in the app repository by build/docs/. Do not edit. -->
 <load src="partials/nav.html" root="${root}" />
+${versionBar}
 
 <div class="docs-shell">
   <aside class="docs-side" id="docs-side">
@@ -183,6 +196,7 @@ ${json(ld)}
 </dialog>
 
 <load src="partials/footer.html" root="${root}" />
+${wt ? `<script type="application/json" id="wt-config">${json(wt)}</script>\n<script type="module" src="${root}js/docs-walkthrough.js"></script>` : ''}
 <script type="module" src="${root}js/docs.js"></script>
 </body>
 </html>

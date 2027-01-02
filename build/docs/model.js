@@ -20,7 +20,19 @@ const P = path.posix;
 export const APP_REPO = 'https://github.com/Stalagmight/Stalagmight';
 export const SOURCE_IN_REPO = 'docs/user-guide';
 function guideBranch() {
-  if (process.env.DOCS_SOURCE || !fs.existsSync('.app/.git')) return 'master';
+  if (process.env.DOCS_BRANCH) return process.env.DOCS_BRANCH;
+  if (process.env.DOCS_SOURCE) {
+    try {
+      const up = execFileSync(
+        'git',
+        ['-C', process.env.DOCS_SOURCE, 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}'],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+      ).trim();
+      if (up) return up.replace(/^[^/]+\//, '');
+    } catch {}
+    return 'master';
+  }
+  if (!fs.existsSync('.app/.git')) return 'master';
   return execFileSync('git', ['-C', '.app', 'branch', '--show-current'], { encoding: 'utf8' }).trim() || 'master';
 }
 export const GUIDE_BRANCH = guideBranch();
@@ -61,7 +73,7 @@ const prettify = s => {
 
 const asList = v => (v == null ? [] : Array.isArray(v) ? v : [v]).map(String);
 
-function compareVersions(a, b) {
+export function compareVersions(a, b) {
   const x = String(a).replace(/^v/i, '').split(/[.-]/).map(n => parseInt(n, 10) || 0);
   const y = String(b).replace(/^v/i, '').split(/[.-]/).map(n => parseInt(n, 10) || 0);
   for (let i = 0; i < Math.max(x.length, y.length); i++) {
